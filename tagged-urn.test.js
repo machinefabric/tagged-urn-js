@@ -6,7 +6,6 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import {
   TaggedUrn,
-  TaggedUrnRelationKind,
   TaggedUrnBuilder,
   UrnMatcher,
   TaggedUrnError,
@@ -1681,37 +1680,6 @@ function test595_builder_matching_with_built_urn() {
   assertEqual(wildcardPattern.specificity(), 10, '2 exact × 4 + 1 marker × 2');
 }
 
-// TEST596: Empty delta preserves a more specific concrete instance.
-function test596_empty_delta_preserves_refinement() {
-  const base = TaggedUrn.fromString('media:');
-  const target = TaggedUrn.fromString('media:');
-  const runtime = TaggedUrn.fromString('media:image;png');
-  const delta = target.deltaFrom(base);
-  assertEqual(delta.relationKind, TaggedUrnRelationKind.EQUIVALENT, 'empty delta should be equivalent');
-  assert(delta.isEmpty(), 'empty delta should have no edits');
-  assertEqual(runtime.applyDelta(delta).toString(), 'media:image;png', 'empty delta should preserve runtime refinement');
-}
-
-// TEST597: Incomparable replacement rewrites only declared coordinates.
-function test597_incomparable_replacement() {
-  const base = TaggedUrn.fromString('media:enc=utf-8;markdown');
-  const target = TaggedUrn.fromString('media:enc=utf-8;html');
-  const runtime = TaggedUrn.fromString('media:enc=utf-8;lang=en;markdown');
-  const delta = target.deltaFrom(base);
-  assertEqual(delta.relationKind, TaggedUrnRelationKind.INCOMPARABLE, 'markdown -> html should be incomparable');
-  assertEqual(runtime.applyDelta(delta).toString(), 'media:enc=utf-8;html;lang=en', 'unrelated runtime refinements must be preserved');
-}
-
-// TEST598: Comparable removal drops only the declared key.
-function test598_comparable_removal() {
-  const base = TaggedUrn.fromString('media:image;png');
-  const target = TaggedUrn.fromString('media:image');
-  const runtime = TaggedUrn.fromString('media:author=me;image;png');
-  const delta = target.deltaFrom(base);
-  assertEqual(delta.relationKind, TaggedUrnRelationKind.COMPARABLE, 'image;png -> image should be comparable');
-  assertEqual(runtime.applyDelta(delta).toString(), 'media:author=me;image', 'only the declared key should be removed');
-}
-
 // =========================================================================
 // TEXT GRAMMAR (TEST6752-TEST6756)
 // =========================================================================
@@ -1961,7 +1929,7 @@ function runTests() {
     ['TEST575', test575_serialization_round_trip_special_values],
     ['TEST576', test576_compatibility_with_special_values],
     ['TEST577', test577_specificity_with_special_values],
-    // Order-theoretic relations, builder, delta (TEST578-TEST598)
+    // Order-theoretic relations and builder (TEST578-TEST595)
     ['TEST578', test578_equivalent_identical_tags],
     ['TEST579', test579_not_equivalent_when_one_more_specific],
     ['TEST580', test580_comparable_specialization_chain],
@@ -1980,9 +1948,6 @@ function runTests() {
     ['TEST593', test593_builder_wildcards],
     ['TEST594', test594_builder_custom_prefix],
     ['TEST595', test595_builder_matching_with_built_urn],
-    ['TEST596', test596_empty_delta_preserves_refinement],
-    ['TEST597', test597_incomparable_replacement],
-    ['TEST598', test598_comparable_removal],
     // Text grammar (TEST6752-TEST6756)
     ['TEST6752', test6752_qualifier_value_alias],
     ['TEST6753', test6753_prefix_and_key_are_identifiers],
