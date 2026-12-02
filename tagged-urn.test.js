@@ -1330,7 +1330,7 @@ function test7210_admits_absence_by_form() {
 // ============================================================================
 
 // JS-only: Test marker tags are authored without an `action` key
-function test0001_JsOnly_op_tag_rename() {
+function test8740_JsOnly_op_tag_rename() {
   const cap = TaggedUrn.fromString('cap:generate;format=json');
   assert(cap.hasMarkerTag('generate'), 'Should have generate marker');
   assertEqual(cap.getTag('action'), undefined, 'Should not have action tag');
@@ -1347,7 +1347,7 @@ function test0001_JsOnly_op_tag_rename() {
 // ============================================================================
 
 // Test conformsToStr convenience method
-function test0002_ConformsToStr() {
+function test8741_ConformsToStr() {
   const urn = TaggedUrn.fromString('cap:generate;ext=pdf');
   // Pattern asks for the `generate` marker; instance has it (plus ext=pdf).
   assert(urn.conformsToStr('cap:generate'), 'Should match subset pattern string');
@@ -1356,7 +1356,7 @@ function test0002_ConformsToStr() {
 }
 
 // Test acceptsStr convenience method
-function test0003_AcceptsStr() {
+function test8742_AcceptsStr() {
   const pattern = TaggedUrn.fromString('cap:generate');
   // Instance has the required `generate` marker plus an extra ext=pdf tag.
   assert(pattern.acceptsStr('cap:generate;ext=pdf'), 'Should accept more specific instance string');
@@ -1365,7 +1365,7 @@ function test0003_AcceptsStr() {
 }
 
 // Test canonical static method
-function test0004_Canonical() {
+function test8743_Canonical() {
   assertEqual(
     TaggedUrn.canonical('cap:generate;ext=pdf;target=thumbnail'),
     'cap:ext=pdf;generate;target=thumbnail',
@@ -1374,7 +1374,7 @@ function test0004_Canonical() {
 }
 
 // Test canonicalOption static method
-function test0005_CanonicalOption() {
+function test8744_CanonicalOption() {
   assertEqual(
     TaggedUrn.canonicalOption('cap:generate;ext=pdf'),
     'cap:ext=pdf;generate',
@@ -1780,6 +1780,30 @@ function test6755_unquoted_value_takes_any_non_separator() {
   }
 }
 
+// TEST7427: An unquoted value is lowered by Unicode case mapping, every letter with a lowercase form, and a value lowering would change prints quoted
+function test7427_unquoted_value_lowered_by_unicode() {
+  const p = (s) => TaggedUrn.fromString(s);
+  assertConstraint(p('t:k=ÉTÉ').getTag('k'), Constraint.exact('été'), 'accented capitals are lowered');
+  // Final_Sigma: a capital sigma ending a word lowers to `ς`.
+  assertConstraint(p('t:k=ΣΑΣ').getTag('k'), Constraint.exact('σας'), 'a final sigma lowers to ς');
+  assertConstraint(p('t:k=İ').getTag('k'), Constraint.exact('i̇'), 'İ lowers to i and a combining dot');
+
+  const quoted = p('t:k="ÉTÉ"');
+  assertConstraint(quoted.getTag('k'), Constraint.exact('ÉTÉ'), 'a quoted value keeps its case');
+  assertEqual(quoted.toString(), 't:k="ÉTÉ"', 'a value lowering would change prints quoted');
+
+  assert(p('t:k=été').equals(p('t:k="été"')), 'bare and quoted été are one value');
+
+  // A titlecase letter is changed by lowering, so it is quoted.
+  const titlecase = p('t:k="ǅ"');
+  assertConstraint(titlecase.getTag('k'), Constraint.exact('ǅ'), 'a quoted titlecase letter is kept');
+  assertEqual(titlecase.toString(), 't:k="ǅ"', 'a titlecase letter prints quoted');
+
+  for (const u of [p('t:k=ÉTÉ'), p('t:k=ΣΑΣ'), p('t:k=İ'), quoted, titlecase]) {
+    assert(p(u.toString()).equals(u), `${u.toString()} reads back`);
+  }
+}
+
 // TEST6756: A quoted value is the literal value: a quoted *, ? or ! is never a sigil, and a quoted ?=v is never a qualifier
 function test6756_quoted_value_is_literal() {
   const p = (s) => TaggedUrn.fromString(s);
@@ -1953,6 +1977,7 @@ function runTests() {
     ['TEST6753', test6753_prefix_and_key_are_identifiers],
     ['TEST6754', test6754_every_value_reads_back],
     ['TEST6755', test6755_unquoted_value_takes_any_non_separator],
+    ['TEST7427', test7427_unquoted_value_lowered_by_unicode],
     ['TEST6756', test6756_quoted_value_is_literal],
     ['TEST7241', test7241_urns_are_ordered_by_their_parts],
     ['TEST7210', test7210_admits_absence_by_form],
@@ -1963,12 +1988,12 @@ function runTests() {
     ['TEST7226', test7226_bound_is_exact_per_key],
     ['TEST7227', test7227_set_scores],
     // JS-only tests
-    ['JS-ONLY: op tag rename', test0001_JsOnly_op_tag_rename],
+    ['TEST8740', test8740_JsOnly_op_tag_rename],
     // Convenience method tests
-    ['conformsToStr', test0002_ConformsToStr],
-    ['acceptsStr', test0003_AcceptsStr],
-    ['canonical', test0004_Canonical],
-    ['canonicalOption', test0005_CanonicalOption],
+    ['TEST8741', test8741_ConformsToStr],
+    ['TEST8742', test8742_AcceptsStr],
+    ['TEST8743', test8743_Canonical],
+    ['TEST8744', test8744_CanonicalOption],
   ];
 
   console.log('Running Tagged URN JavaScript tests...\n');

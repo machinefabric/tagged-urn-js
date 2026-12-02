@@ -217,22 +217,29 @@ function isValidUnquotedValueChar(c) {
   return !/[;=|"\\\s]/u.test(c);
 }
 
-/** An ASCII letter lowered, any other character as it is: unquoted values are lowered so. */
-function asciiLower(c) {
-  return /^[A-Z]$/.test(c) ? c.toLowerCase() : c;
+/**
+ * A value as it ends: an unquoted one lowered whole by Unicode's full
+ * lowercase mapping (`toLowerCase`, Final_Sigma included), so every letter
+ * with a lowercase form is lowered; a quoted one as written.
+ */
+function loweredIfUnquoted([value, quoted]) {
+  return quoted ? [value, true] : [value.toLowerCase(), false];
 }
 
 /**
  * Whether a value must be quoted to read back as itself: it holds a character
- * a bare value cannot, an uppercase letter (a bare value is lowered), or
- * begins with `*`, `?` or `!` (which a bare value reads as a sigil or a
- * qualifier).
+ * a bare value cannot, lowering would change it (a bare value is lowered by
+ * Unicode case mapping, titlecase letters such as `ǅ` included), or it begins
+ * with `*`, `?` or `!` (which a bare value reads as a sigil or a qualifier).
  */
 function needsQuoting(value) {
   for (const c of value) {
-    if (!isValidUnquotedValueChar(c) || c !== c.toLowerCase()) {
+    if (!isValidUnquotedValueChar(c)) {
       return true;
     }
+  }
+  if (value.toLowerCase() !== value) {
+    return true;
   }
   return value.startsWith('*') || value.startsWith('?') || value.startsWith('!');
 }
@@ -375,10 +382,11 @@ function canonicalizeSet(qualifier, key, members) {
  * `canonicalizeSet` does.
  */
 function finishValue(qualifier, key, members, last) {
+  const ended = loweredIfUnquoted(last);
   if (members.length === 0) {
-    return canonicalizeValue(qualifier, last[1], key, last[0]);
+    return canonicalizeValue(qualifier, ended[1], key, ended[0]);
   }
-  return canonicalizeSet(qualifier, key, [...members, last]);
+  return canonicalizeSet(qualifier, key, [...members.map(loweredIfUnquoted), ended]);
 }
 
 /**
@@ -672,7 +680,7 @@ class TaggedUrn {
           } else if (c === ';') {
             throw new TaggedUrnError(ErrorCodes.EMPTY_TAG, `empty value for key '${currentKey}'`);
           } else if (isValidUnquotedValueChar(c)) {
-            currentValue += asciiLower(c);
+            currentValue += c;
             state = ParseState.IN_UNQUOTED_VALUE;
           } else {
             throw new TaggedUrnError(ErrorCodes.INVALID_CHARACTER, `invalid character '${c}' in value at position ${pos}`);
@@ -688,7 +696,7 @@ class TaggedUrn {
             currentValue = '';
             state = ParseState.EXPECTING_VALUE_MEMBER;
           } else if (isValidUnquotedValueChar(c)) {
-            currentValue += asciiLower(c);
+            currentValue += c;
           } else {
             throw new TaggedUrnError(ErrorCodes.INVALID_CHARACTER, `invalid character '${c}' in unquoted value at position ${pos}`);
           }
