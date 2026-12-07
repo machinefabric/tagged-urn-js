@@ -2,17 +2,12 @@
 
 Generated from the test catalogue. Edit the tests, not this file.
 
-115 tests: 115 numbered, 0 unnumbered.
+116 tests: 116 numbered, 0 unnumbered.
 
 ## Numbered
 
 | Number | Repository | Language | Test | Location | Description |
 |---|---|---|---|---|---|
-| TEST1 | tagged-urn/tagged-urn-js | js | `test0001_JsOnly_op_tag_rename` | tagged-urn.test.js:1333 | JS-only: Test marker tags are authored without an `action` key |
-| TEST2 | tagged-urn/tagged-urn-js | js | `test0002_ConformsToStr` | tagged-urn.test.js:1350 | Test conformsToStr convenience method |
-| TEST3 | tagged-urn/tagged-urn-js | js | `test0003_AcceptsStr` | tagged-urn.test.js:1359 | Test acceptsStr convenience method |
-| TEST4 | tagged-urn/tagged-urn-js | js | `test0004_Canonical` | tagged-urn.test.js:1368 | Test canonical static method |
-| TEST5 | tagged-urn/tagged-urn-js | js | `test0005_CanonicalOption` | tagged-urn.test.js:1377 | Test canonicalOption static method |
 | TEST392 | tagged-urn/tagged-urn-js | js | `test392_least_upper_bound` | tagged-urn.test.js:1451 | TEST392: the bound of several URNs: the values they share, a key every one sets to differing values as the set of those values, the coarser of two comparable URNs, nothing for none, and another prefix refused |
 | TEST501 | tagged-urn/tagged-urn-js | js | `test501_tagged_urn_creation` | tagged-urn.test.js:73 | TEST501: Verify basic URN creation from string with multiple tags |
 | TEST502 | tagged-urn/tagged-urn-js | js | `test502_custom_prefix` | tagged-urn.test.js:82 | TEST502: Verify custom prefixes work and tags are sorted alphabetically |
@@ -115,12 +110,18 @@ Generated from the test catalogue. Edit the tests, not this file.
 | TEST6753 | tagged-urn/tagged-urn-js | js | `test6753_prefix_and_key_are_identifiers` | tagged-urn.test.js:1716 | TEST6753: The prefix and every key are identifiers (an ASCII letter, then ASCII letters, digits and -), lowered, in parsing and in every constructor |
 | TEST6754 | tagged-urn/tagged-urn-js | js | `test6754_every_value_reads_back` | tagged-urn.test.js:1746 | TEST6754: Every value a URN holds prints so that it reads back as itself |
 | TEST6755 | tagged-urn/tagged-urn-js | js | `test6755_unquoted_value_takes_any_non_separator` | tagged-urn.test.js:1761 | TEST6755: An unquoted value takes any character but ; = \| " \ and whitespace |
-| TEST6756 | tagged-urn/tagged-urn-js | js | `test6756_quoted_value_is_literal` | tagged-urn.test.js:1784 | TEST6756: A quoted value is the literal value: a quoted *, ? or ! is never a sigil, and a quoted ?=v is never a qualifier |
+| TEST6756 | tagged-urn/tagged-urn-js | js | `test6756_quoted_value_is_literal` | tagged-urn.test.js:1808 | TEST6756: A quoted value is the literal value: a quoted *, ? or ! is never a sigil, and a quoted ?=v is never a qualifier |
 | TEST7210 | tagged-urn/tagged-urn-js | js | `test7210_admits_absence_by_form` | tagged-urn.test.js:1315 | TEST7210: A written tag lets its key be absent exactly when it is !k, ?k or k?=v; a key the URN does not mention says nothing of it, so it allows absence too. |
 | TEST7223 | tagged-urn/tagged-urn-js | js | `test7223_urn_read_back_from_its_handle` | tagged-urn.test.js:1229 | TEST7223: A URN read back from its model handle is the URN: its prefix and every tag, each form and a quoted value included. |
 | TEST7224 | tagged-urn/tagged-urn-js | js | `test7224_set_forms_parse_and_print` | tagged-urn.test.js:1241 | TEST7224: Each set form parses to the set it writes and prints canonically — values once, in increasing order, `!` last — reading back as itself; the qualifier aliases write the same sets. |
 | TEST7225 | tagged-urn/tagged-urn-js | js | `test7225_set_forms_refused` | tagged-urn.test.js:1270 | TEST7225: A set of values refuses a value given twice, an empty member, a bare sigil or qualifier among its values, and `!` under a qualifier; a literal `\|` is quoted. |
 | TEST7226 | tagged-urn/tagged-urn-js | js | `test7226_bound_is_exact_per_key` | tagged-urn.test.js:1287 | TEST7226: The bound of several URNs is exact per key: png and jpeg are bound by ext=jpeg\|png, a value and its absence by ext=v\|!, and a value and any value by ext. |
 | TEST7227 | tagged-urn/tagged-urn-js | js | `test7227_set_scores` | tagged-urn.test.js:1298 | TEST7227: A set scores by what it allows — two or more values 3, absence and some values 1 — and narrowing never lowers a score, though two on one chain can tie. |
-| TEST7241 | tagged-urn/tagged-urn-js | js | `test7241_urns_are_ordered_by_their_parts` | tagged-urn.test.js:1810 | TEST7241: URNs are ordered by their parts, never their text: the prefix, then each tag in key order by key, then by its constraint's form (unconstrained, optionalNot, present, presentNot, exact, absent), then by its value |
+| TEST7241 | tagged-urn/tagged-urn-js | js | `test7241_urns_are_ordered_by_their_parts` | tagged-urn.test.js:1834 | TEST7241: URNs are ordered by their parts, never their text: the prefix, then each tag in key order by key, then by its constraint's form (unconstrained, optionalNot, present, presentNot, exact, absent), then by its value |
+| TEST7427 | tagged-urn/tagged-urn-js | js | `test7427_unquoted_value_lowered_by_unicode` | tagged-urn.test.js:1784 | TEST7427: An unquoted value is lowered by Unicode case mapping, every letter with a lowercase form, and a value lowering would change prints quoted |
+| TEST8740 | tagged-urn/tagged-urn-js | js | `test8740_JsOnly_op_tag_rename` | tagged-urn.test.js:1333 | JS-only: Test marker tags are authored without an `action` key |
+| TEST8741 | tagged-urn/tagged-urn-js | js | `test8741_ConformsToStr` | tagged-urn.test.js:1350 | Test conformsToStr convenience method |
+| TEST8742 | tagged-urn/tagged-urn-js | js | `test8742_AcceptsStr` | tagged-urn.test.js:1359 | Test acceptsStr convenience method |
+| TEST8743 | tagged-urn/tagged-urn-js | js | `test8743_Canonical` | tagged-urn.test.js:1368 | Test canonical static method |
+| TEST8744 | tagged-urn/tagged-urn-js | js | `test8744_CanonicalOption` | tagged-urn.test.js:1377 | Test canonicalOption static method |
 
